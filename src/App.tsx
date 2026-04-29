@@ -296,65 +296,102 @@ export default function App() {
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>Họ và tên / Địa chỉ</th>
-                          <th>Số thửa / Bản đồ</th>
-                          <th>Diện tích</th>
-                          <th>Tổng tiền</th>
-                          {activeTab === 'received' && <th>Ngày nhận</th>}
-                          <th>Thao tác</th>
+                          <th className="w-10">#</th>
+                          <th>Họ và tên</th>
+                          <th>Địa chỉ</th>
+                          <th className="text-right">DT (m²)</th>
+                          <th className="text-right">Bồi thường</th>
+                          <th className="text-right">20%</th>
+                          {user.role === 'admin' && <th className="text-right">Chi bổ sung</th>}
+                          <th className="text-right">Tổng cộng</th>
+                          <th className="text-center">{activeTab === 'update' || activeTab === 'not_received' ? 'Đánh dấu' : 'Ngày nhận'}</th>
+                          <th className="text-center">Sửa</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredHouseholds.length > 0 ? filteredHouseholds.map(h => (
-                          <tr key={h.id}>
-                            <td>
-                              <div className="font-bold text-gray-900">{h.hoTen}</div>
-                              <div className="text-xs text-gray-400">{h.diaChi}</div>
-                            </td>
-                            <td>
-                              <div className="flex items-center gap-2">
-                                <span className="px-1.5 py-0.5 bg-gray-100 rounded text-[10px] font-bold text-gray-600">Thửa {h.soThua}</span>
-                                <span className="px-1.5 py-0.5 bg-blue-50 rounded text-[10px] font-bold text-blue-600">BĐ {h.toBanDo}</span>
-                              </div>
-                            </td>
-                            <td className="font-mono text-gray-600">{formatNumber(h.dienTich)} m²</td>
-                            <td>
-                              <div className="font-bold text-blue-700">
-                                {formatVND((h.tienBoiThuong + h.tienHoTro20) + (user.role === 'admin' ? h.chiBoSung : 0))}
-                              </div>
-                            </td>
-                            {activeTab === 'received' && (
-                              <td className="text-gray-500">{formatDate(h.ngayNhan)}</td>
-                            )}
-                            <td>
-                              <div className="flex items-center gap-1">
-                                {activeTab === 'update' && (
-                                  <button onClick={() => handleMarkAsReceived(h)} className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors">
-                                    <CheckCircle size={18} />
+                        {filteredHouseholds.length > 0 ? filteredHouseholds.map((h, idx) => {
+                          const totalBase = h.tienBoiThuong + h.tienHoTro20;
+                          const totalDisplay = user.role === 'admin' ? totalBase + h.chiBoSung : totalBase;
+                          
+                          return (
+                            <tr key={h.id}>
+                              <td className="text-slate-400 font-mono text-center">{idx + 1}</td>
+                              <td>
+                                <div className="font-bold text-slate-900">{h.hoTen}</div>
+                                <div className="text-[10px] text-slate-400">Thửa {h.soThua} • BĐ {h.toBanDo}</div>
+                              </td>
+                              <td className="text-slate-600">{h.diaChi}</td>
+                              <td className="text-right font-mono">{formatNumber(h.dienTich)}</td>
+                              <td className="text-right font-mono">{formatNumber(h.tienBoiThuong)}</td>
+                              <td className="text-right font-mono">{formatNumber(h.tienHoTro20)}</td>
+                              {user.role === 'admin' && (
+                                <td className="text-right font-mono text-blue-600">
+                                  {h.chiBoSung > 0 ? formatNumber(h.chiBoSung) : '—'}
+                                </td>
+                              )}
+                              <td className="text-right font-bold text-slate-900">
+                                {formatNumber(totalDisplay)}
+                              </td>
+                              <td className="text-center">
+                                {activeTab === 'received' ? (
+                                  <span className="text-slate-500 text-xs">{formatDate(h.ngayNhan)}</span>
+                                ) : (
+                                  <button 
+                                    onClick={() => handleMarkAsReceived(h)} 
+                                    className="btn bg-emerald-50 text-emerald-600 hover:bg-emerald-100 py-1 px-2 text-xs mx-auto"
+                                    disabled={isGuest}
+                                  >
+                                    <CheckCircle size={14} />
+                                    Đã nhận
                                   </button>
                                 )}
+                              </td>
+                              <td className="text-center">
                                 <button 
                                   onClick={() => { setSelectedHousehold(h); setIsModalOpen(true); }}
-                                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors mx-auto"
                                 >
-                                  {isGuest ? <FileText size={18} /> : <Edit2 size={18} />}
+                                  <Edit2 size={16} />
                                 </button>
-                                {!isGuest && (activeTab === 'received' || activeTab === 'not_received') && (
-                                  <button onClick={() => handleDelete(h.id)} className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
-                                    <Trash2 size={18} />
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        )) : (
+                              </td>
+                            </tr>
+                          );
+                        }) : (
                           <tr>
-                            <td colSpan={6} className="py-12 text-center text-gray-400 italic">
+                            <td colSpan={user.role === 'admin' ? 10 : 9} className="py-12 text-center text-gray-400 italic">
                               Không tìm thấy hộ dân nào trong danh sách này.
                             </td>
                           </tr>
                         )}
                       </tbody>
+                      {filteredHouseholds.length > 0 && (
+                        <tfoot className="bg-slate-50 border-t-2 border-slate-200">
+                          <tr className="font-bold text-slate-900">
+                            <td colSpan={3} className="py-4 px-4">Tổng cộng ({filteredHouseholds.length} hộ)</td>
+                            <td className="text-right font-mono">
+                              {formatNumber(filteredHouseholds.reduce((s, h) => s + h.dienTich, 0))}
+                            </td>
+                            <td className="text-right font-mono">
+                              {formatNumber(filteredHouseholds.reduce((s, h) => s + h.tienBoiThuong, 0))}
+                            </td>
+                            <td className="text-right font-mono">
+                              {formatNumber(filteredHouseholds.reduce((s, h) => s + h.tienHoTro20, 0))}
+                            </td>
+                            {user.role === 'admin' && (
+                              <td className="text-right font-mono text-blue-600">
+                                {formatNumber(filteredHouseholds.reduce((s, h) => s + h.chiBoSung, 0))}
+                              </td>
+                            )}
+                            <td className="text-right font-mono text-lg">
+                              {formatNumber(filteredHouseholds.reduce((s, h) => {
+                                const base = h.tienBoiThuong + h.tienHoTro20;
+                                return s + (user.role === 'admin' ? base + h.chiBoSung : base);
+                              }, 0))}
+                            </td>
+                            <td colSpan={2}></td>
+                          </tr>
+                        </tfoot>
+                      )}
                     </table>
                   </div>
                 </div>
