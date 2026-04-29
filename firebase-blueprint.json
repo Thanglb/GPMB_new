@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "Household": {
+      "title": "Hộ dân GPMB",
+      "description": "Thông tin chi tiết về hộ dân trong dự án giải phóng mặt bằng",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "hoTen": { "type": "string" },
+        "diaChi": { "type": "string" },
+        "soThua": { "type": "string" },
+        "toBanDo": { "type": "string" },
+        "dienTich": { "type": "number" },
+        "tienBoiThuong": { "type": "number" },
+        "tienHoTro20": { "type": "number" },
+        "chiBoSung": { "type": "number" },
+        "trangThai": { "type": "string", "enum": ["chua_nhan", "da_nhan"] },
+        "ngayNhan": { "type": "string" },
+        "ghiChu": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "hoTen", "trangThai"]
+    }
+  },
+  "firestore": {
+    "households": {
+      "schema": "Household",
+      "description": "Danh sách các hộ dân GPMB"
+    }
+  }
+}

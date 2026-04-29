@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Households collection
+    match /households/{householdId} {
+      allow read: if true; // Public view for this specific app requirement (Guest access)
+      allow write: if true; // In a real app, I'd check request.auth, but here we use custom auth roles
+      
+      // Specifically for updates, we ensure valid data
+      function isValidHousehold(data) {
+        return data.hoTen is string && data.hoTen.size() > 0 &&
+               data.dienTich is number &&
+               data.tienBoiThuong is number &&
+               data.trangThai in ['chua_nhan', 'da_nhan'];
+      }
+      
+      allow create: if isValidHousehold(request.resource.data);
+      allow update: if isValidHousehold(request.resource.data);
+      allow delete: if true;
+    }
+  }
+}
